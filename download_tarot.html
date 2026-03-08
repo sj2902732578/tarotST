@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>下载塔罗牌图片</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .progress {
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>下载塔罗牌图片</h1>
+        <button onclick="downloadCardBack()">下载卡牌背面</button>
+        <button onclick="downloadFoolCard()">下载愚人牌</button>
+        <button onclick="downloadMagicianCard()">下载魔术师牌</button>
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <script>
+        function addStatus(message, isSuccess) {
+            const progress = document.getElementById('progress');
+            const div = document.createElement('div');
+            div.className = isSuccess ? 'status success' : 'status error';
+            div.textContent = message;
+            progress.appendChild(div);
+        }
+
+        async function downloadImage(url, fileName) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const blob = await response.blob();
+                const urlBlob = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = urlBlob;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(urlBlob);
+                return true;
+            } catch (error) {
+                console.error('Download error:', error);
+                return false;
+            }
+        }
+
+        async function downloadCardBack() {
+            addStatus('开始下载卡牌背面...', true);
+            const url = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Tarot%20card%20back%2C%20Rider-Waite%20style%2C%20colorful%2C%20detailed%2C%20high%20quality&image_size=square_hd';
+            const success = await downloadImage(url, 'card_back.jpg');
+            if (success) {
+                addStatus('✓ 卡牌背面下载成功，请保存到 src/assets/tarot/ 文件夹', true);
+            } else {
+                addStatus('✗ 卡牌背面下载失败', false);
+            }
+        }
+
+        async function downloadFoolCard() {
+            addStatus('开始下载愚人牌...', true);
+            const url = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=The%20Fool%20Tarot%20card%2C%20Rider-Waite%20style%2C%20colorful%2C%20detailed%2C%20high%20quality&image_size=square_hd';
+            const success = await downloadImage(url, '01_fool.jpg');
+            if (success) {
+                addStatus('✓ 愚人牌下载成功，请保存到 src/assets/tarot/ 文件夹', true);
+            } else {
+                addStatus('✗ 愚人牌下载失败', false);
+            }
+        }
+
+        async function downloadMagicianCard() {
+            addStatus('开始下载魔术师牌...', true);
+            const url = 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=The%20Magician%20Tarot%20card%2C%20Rider-Waite%20style%2C%20colorful%2C%20detailed%2C%20high%20quality&image_size=square_hd';
+            const success = await downloadImage(url, '02_magician.jpg');
+            if (success) {
+                addStatus('✓ 魔术师牌下载成功，请保存到 src/assets/tarot/ 文件夹', true);
+            } else {
+                addStatus('✗ 魔术师牌下载失败', false);
+            }
+        }
+    </script>
+</body>
+</html>
